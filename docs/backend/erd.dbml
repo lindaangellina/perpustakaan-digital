@@ -1,0 +1,192 @@
+// ERD Perpustakaan Digital (Revisi 2) - draf Linda
+
+Enum role_pengguna {
+  ADMIN
+  SISWA
+}
+
+Enum status_eksemplar {
+  TERSEDIA
+  DIRESERVASI
+  DIPINJAM
+  RUSAK
+}
+
+Enum status_reservasi {
+  MENUNGGU
+  SIAP_DIAMBIL
+  DIPINJAM
+  DIBATALKAN
+  KEDALUWARSA
+}
+
+Enum pembatal_reservasi {
+  SISWA
+  SISTEM
+}
+
+Enum status_peminjaman {
+  DIPINJAM
+  DIKEMBALIKAN
+}
+
+Enum status_denda {
+  BELUM_LUNAS
+  LUNAS
+  DIBEBASKAN
+}
+
+Enum jenis_notifikasi {
+  SIAP_DIAMBIL
+  JATUH_TEMPO_H1
+  JATUH_TEMPO
+  TERLAMBAT
+  RESERVASI_DIBATALKAN
+}
+
+Table users {
+  id int [pk, increment]
+  nomor_induk varchar(30) [unique, not null, note: 'NIS (siswa) atau NIP (admin)']
+  nama varchar(100) [not null]
+  kelas varchar(20) [note: 'kosong untuk admin']
+  role role_pengguna [not null]
+  password_hash varchar(100) [not null]
+  wajib_ganti_password boolean [not null, default: true]
+  aktif boolean [not null, default: true, note: 'dinonaktifkan, tidak dihapus']
+  gagal_login int [not null, default: 0]
+  terkunci_sampai timestamptz
+  dibuat_pada timestamptz [not null]
+}
+
+Table penulis {
+  id int [pk, increment]
+  nama varchar(100) [not null]
+}
+
+Table penerbit {
+  id int [pk, increment]
+  nama varchar(100) [not null]
+}
+
+Table kategori {
+  id int [pk, increment]
+  nama varchar(60) [unique, not null]
+}
+
+Table rak {
+  id int [pk, increment]
+  kode varchar(20) [unique, not null]
+}
+
+Table buku {
+  id int [pk, increment]
+  judul varchar(200) [not null]
+  isbn varchar(20) [unique]
+  sinopsis text
+  cover varchar(255) [note: 'nama file acak, bukan path asli']
+  penerbit_id int [ref: > penerbit.id]
+  kategori_id int [not null, ref: > kategori.id]
+}
+
+Table buku_penulis {
+  buku_id int [ref: > buku.id]
+  penulis_id int [ref: > penulis.id]
+  indexes { (buku_id, penulis_id) [pk] }
+}
+
+Table eksemplar {
+  id int [pk, increment]
+  buku_id int [not null, ref: > buku.id]
+  kode varchar(30) [unique, not null, note: 'kode fisik unik']
+  rak_id int [ref: > rak.id]
+  status status_eksemplar [not null, default: 'TERSEDIA']
+}
+
+Table reservasi {
+  id int [pk, increment]
+  user_id int [not null, ref: > users.id]
+  buku_id int [not null, ref: > buku.id, note: 'siswa memesan JUDUL']
+  eksemplar_id int [ref: > eksemplar.id, note: 'KOSONG saat MENUNGGU; terisi saat SIAP_DIAMBIL']
+  status status_reservasi [not null]
+  dibuat_pada timestamptz [not null, note: 'dasar urutan antrean MENUNGGU']
+  batas_ambil timestamptz [note: 'dihitung server saat SIAP_DIAMBIL']
+  dibatalkan_oleh pembatal_reservasi
+  alasan_batal varchar(200)
+  indexes {
+    (user_id, status)
+    (buku_id, status, dibuat_pada)
+    // Di migration (SQL): unique index parsial pada (eksemplar_id) WHERE status = 'SIAP_DIAMBIL'
+    // dan unique parsial pada (user_id, buku_id) WHERE status IN ('MENUNGGU','SIAP_DIAMBIL')
+  }
+}
+
+Table peminjaman {
+  id int [pk, increment]
+  reservasi_id int [unique, not null, ref: - reservasi.id]
+  user_id int [not null, ref: > users.id]
+  eksemplar_id int [not null, ref: > eksemplar.id]
+  admin_id int [not null, ref: > users.id, note: 'admin yang menyerahkan']
+  tgl_pinjam timestamptz [not null]
+  jatuh_tempo date [not null, note: 'dihitung server']
+  tgl_kembali timestamptz
+  admin_kembali_id int [ref: > users.id, note: 'admin yang menerima']
+  status status_peminjaman [not null, default: 'DIPINJAM']
+}
+
+Table denda {
+  id int [pk, increment]
+  peminjaman_id int [unique, not null, ref: - peminjaman.id]
+  hari_terlambat int [not null]
+  tarif_per_hari int [not null, note: 'SALINAN tarif saat denda dihitung, rupiah']
+  nominal int [not null, note: 'rupiah, integer']
+  status status_denda [not null, default: 'BELUM_LUNAS']
+  dibuat_pada timestamptz [not null]
+  lunas_pada timestamptz
+  lunas_oleh_id int [ref: > users.id]
+}
+
+Table pembebasan_denda {
+  id int [pk, increment]
+  denda_id int [unique, not null, ref: - denda.id]
+  admin_id int [not null, ref: > users.id]
+  nominal int [not null]
+  alasan varchar(300) [not null]
+  waktu timestamptz [not null]
+}
+
+Table ulasan {
+  id int [pk, increment]
+  peminjaman_id int [unique, not null, ref: - peminjaman.id, note: 'satu ulasan per peminjaman']
+  user_id int [not null, ref: > users.id]
+  buku_id int [not null, ref: > buku.id]
+  rating smallint [not null, note: 'CHECK 1 sampai 5']
+  komentar varchar(500)
+  disembunyikan boolean [not null, default: false, note: 'disembunyikan, tidak dihapus']
+  alasan_sembunyi varchar(200)
+  admin_id int [ref: > users.id]
+  dibuat_pada timestamptz [not null]
+}
+
+Table notifikasi {
+  id int [pk, increment]
+  user_id int [not null, ref: > users.id]
+  jenis jenis_notifikasi [not null]
+  pesan varchar(300) [not null]
+  sudah_dibaca boolean [not null, default: false]
+  kunci_unik varchar(120) [unique, not null, note: 'mis. JATUH_TEMPO_H1:12:2026-12-24, mencegah notifikasi ganda']
+  dibuat_pada timestamptz [not null]
+}
+
+Table langganan_push {
+  id int [pk, increment]
+  user_id int [not null, ref: > users.id]
+  endpoint text [unique, not null]
+  p256dh varchar(200) [not null]
+  auth varchar(100) [not null]
+  dibuat_pada timestamptz [not null]
+}
+
+Table hari_libur {
+  tanggal date [pk]
+  keterangan varchar(100)
+}
