@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typeorm": "tsx ./node_modules/typeorm/cli.js",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "openapi:export": "tsx src/export-openapi.ts"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
+    "swagger-ui-express": "^5.0.1",
     "typeorm": "^1.1.4",
     "zod": "^4.6.7"
   },
@@ -33,6 +35,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
+    "@types/swagger-ui-express": "^4.1.8",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }
