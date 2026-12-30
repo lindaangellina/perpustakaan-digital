@@ -9,6 +9,7 @@ import { tanpaCache } from "./middleware/cache";
 import { authRouter } from "./modules/auth/auth.routes";
 import { bukuRouter } from "./modules/buku/buku.routes";
 import { kategoriRouter } from "./modules/kategori/kategori.routes";
+import { reservasiRouter } from "./modules/reservasi/reservasi.routes";
 import { openapi } from "./openapi";
 
 const app = express();
@@ -28,6 +29,7 @@ app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapi));
 app.use("/auth", tanpaCache, authRouter);
 app.use("/buku", bukuRouter);
 app.use("/kategori", kategoriRouter);
+app.use("/reservasi", reservasiRouter);
 
 app.use(tidakDitemukan);
 app.use(penangananError);

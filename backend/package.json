@@ -9,7 +9,9 @@
     "start": "node dist/index.js",
     "typeorm": "tsx ./node_modules/typeorm/cli.js",
     "seed": "tsx src/seed.ts",
-    "openapi:export": "tsx src/export-openapi.ts"
+    "openapi:export": "tsx src/export-openapi.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "uji:bersamaan": "tsx src/uji-bersamaan.ts"
   },
   "keywords": [],
   "author": "",

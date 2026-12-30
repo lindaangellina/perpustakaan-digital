@@ -6,6 +6,8 @@ const respons = (deskripsi: string, skema: string) => ({
 const e401 = respons("Belum login atau token tidak valid", "Error");
 const e422 = respons("Input tidak valid (pesan per kolom)", "ErrorValidasi");
 const e404 = respons("Data tidak ditemukan", "Error");
+const e403 = respons("Bukan Siswa", "Error");
+const e409 = respons("Aturan layanan tidak terpenuhi. kode: DENDA_BELUM_LUNAS, BUKU_TERLAMBAT, JUDUL_SUDAH_AKTIF, BATAS_BUKU, TIDAK_BISA_DIBATALKAN", "Error");
 const aman = [{ bearerAuth: [] }];
 
 const paramHalaman = { name: "halaman", in: "query", schema: { type: "integer", minimum: 1, default: 1 } };
@@ -22,6 +24,7 @@ export const openapi: Record<string, unknown> = {
   tags: [
     { name: "Auth", description: "Login dan sesi" },
     { name: "Katalog", description: "Buku, kategori, dan ulasan" },
+    { name: "Reservasi", description: "Reservasi buku oleh Siswa (data pribadi, tidak boleh di-cache)" },
   ],
   paths: {
     "/auth/login": {
@@ -87,6 +90,51 @@ export const openapi: Record<string, unknown> = {
         security: aman,
         parameters: [paramId, paramHalaman, { name: "ukuran", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } }],
         responses: { "200": respons("Berhasil", "DaftarUlasan"), "401": e401, "404": e404, "422": e422 },
+      },
+    },
+    "/reservasi": {
+      post: {
+        tags: ["Reservasi"],
+        summary: "Reservasi satu judul buku",
+        description: "Stok diperiksa dan reservasi disimpan dalam satu transaksi. Ada eksemplar: SIAP_DIAMBIL dengan batas_ambil. Stok habis: MENUNGGU dengan posisi_antrean. Hanya Siswa. Respons tidak boleh disimpan (no-store).",
+        security: aman,
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/BuatReservasiRequest" } } },
+        },
+        responses: {
+          "201": respons("Reservasi dibuat", "Reservasi"),
+          "401": e401,
+          "403": e403,
+          "404": e404,
+          "409": e409,
+          "422": e422,
+        },
+      },
+    },
+    "/reservasi/saya": {
+      get: {
+        tags: ["Reservasi"],
+        summary: "Reservasi milik sendiri",
+        security: aman,
+        parameters: [paramHalaman, { name: "ukuran", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } }],
+        responses: { "200": respons("Berhasil", "DaftarReservasi"), "401": e401, "403": e403, "422": e422 },
+      },
+    },
+    "/reservasi/{id}/batal": {
+      patch: {
+        tags: ["Reservasi"],
+        summary: "Batalkan reservasi (hanya dari MENUNGGU atau SIAP_DIAMBIL)",
+        security: aman,
+        parameters: [paramId],
+        responses: {
+          "200": respons("Dibatalkan", "Reservasi"),
+          "401": e401,
+          "403": e403,
+          "404": e404,
+          "409": e409,
+          "422": e422,
+        },
       },
     },
   },
@@ -213,6 +261,41 @@ export const openapi: Record<string, unknown> = {
           ukuran: { type: "integer" },
           total: { type: "integer" },
           total_halaman: { type: "integer" },
+        },
+      },
+      BuatReservasiRequest: {
+        type: "object",
+        required: ["buku_id"],
+        properties: { buku_id: { type: "integer", minimum: 1, example: 4 } },
+      },
+      Reservasi: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          buku: { type: "object", properties: { id: { type: "integer" }, judul: { type: "string" } } },
+          status: { type: "string", enum: ["MENUNGGU", "SIAP_DIAMBIL", "DIPINJAM", "DIBATALKAN", "KEDALUWARSA"] },
+          dibuat_pada: { type: "string", format: "date-time" },
+          batas_ambil: { type: "string", format: "date-time", nullable: true, description: "Terisi saat SIAP_DIAMBIL" },
+          posisi_antrean: { type: "integer", nullable: true, description: "Terisi saat MENUNGGU" },
+          eksemplar: {
+            type: "object",
+            nullable: true,
+            description: "Terisi saat SIAP_DIAMBIL (tempat mengambil di rak)",
+            properties: { kode: { type: "string" }, rak: { type: "string", nullable: true } },
+          },
+          dibatalkan_oleh: { type: "string", enum: ["SISWA", "SISTEM"], nullable: true },
+          alasan_batal: { type: "string", nullable: true },
+        },
+      },
+      DaftarReservasi: {
+        type: "object",
+        properties: {
+          data: { type: "array", items: { $ref: "#/components/schemas/Reservasi" } },
+          halaman: { type: "integer" },
+          ukuran: { type: "integer" },
+          total: { type: "integer" },
+          total_halaman: { type: "integer" },
+          diambil_pada: { type: "string", format: "date-time" },
         },
       },
     },
