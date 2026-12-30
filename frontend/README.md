@@ -1,75 +1,63 @@
-# React + TypeScript + Vite
+# Frontend PWA: Perpustakaan Digital
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi untuk Siswa (katalog, detail buku, reservasi, riwayat) dan Admin (menyusul Minggu 3).
+Dibuat dengan React, Vite, TypeScript (strict), Tailwind CSS, TanStack Query, React Hook Form + Zod, dan vite-plugin-pwa.
 
-Currently, two official plugins are available:
+## Menjalankan dari nol
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Pasang Node.js versi LTS.
+2. Masuk ke folder ini, lalu pasang paket:
+   ```
+   cd frontend
+   npm install
+   ```
+3. Salin `.env.example` menjadi `.env` (file `.env` tidak boleh di-commit):
+   ```
+   copy .env.example .env
+   ```
+4. Jalankan:
+   ```
+   npm run dev
+   ```
+   Buka `http://localhost:5173`.
 
-## React Compiler
+## Dua mode data
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| `.env` | Arti |
+|---|---|
+| `VITE_PAKAI_MOCK=true` | Memakai data tiruan di dalam browser (tanpa backend) |
+| `VITE_PAKAI_MOCK=false` | Memakai API asli di `VITE_API_URL` |
 
-## Expanding the ESLint configuration
+Akun data tiruan:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| NIS/NIP | Password | Keterangan |
+|---|---|---|
+| `1001` | `siswa123` | Siswa |
+| `1002` | `awal123` | Siswa, wajib ganti password |
+| `NIP001` | `admin123` | Admin |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Mencoba PWA
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+Service worker tidak aktif di `npm run dev`. Uji dengan:
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+npm run build
+npm run preview
 ```
+Lalu di Chrome DevTools buka tab **Application**: periksa Manifest, Service Workers, dan Cache Storage.
+Centang **Offline** dan muat ulang: aplikasi dan katalog terakhir harus tetap terbuka.
+
+Hanya `GET /buku`, `GET /buku/:id`, `GET /kategori`, dan cover buku yang disimpan.
+Reservasi, riwayat, denda, peminjaman, dan login tidak pernah disimpan.
+
+## Struktur `src/`
+
+| Folder | Isi |
+|---|---|
+| `api/` | Pengambilan data (TanStack Query) |
+| `components/` | Komponen kecil yang dipakai ulang |
+| `hooks/` | Hook kecil (online, debounce) |
+| `layouts/` | Kerangka halaman Siswa dan Admin |
+| `lib/` | API client, login, format, status, tema |
+| `mocks/` | Server tiruan |
+| `pages/` | Halaman |
+| `types/` | Tipe data dari API |
