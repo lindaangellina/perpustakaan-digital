@@ -10,6 +10,7 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { bukuRouter } from "./modules/buku/buku.routes";
 import { kategoriRouter } from "./modules/kategori/kategori.routes";
 import { reservasiRouter } from "./modules/reservasi/reservasi.routes";
+import { adminRouter, dendaRouter, peminjamanRouter } from "./modules/peminjaman/peminjaman.routes";
 import { openapi } from "./openapi";
 
 const app = express();
@@ -30,6 +31,9 @@ app.use("/auth", tanpaCache, authRouter);
 app.use("/buku", bukuRouter);
 app.use("/kategori", kategoriRouter);
 app.use("/reservasi", reservasiRouter);
+app.use("/admin", adminRouter);
+app.use("/peminjaman", peminjamanRouter);
+app.use("/denda", dendaRouter);
 
 app.use(tidakDitemukan);
 app.use(penangananError);
