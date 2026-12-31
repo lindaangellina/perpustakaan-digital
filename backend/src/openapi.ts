@@ -1,3 +1,4 @@
+import { pathFitur } from "./openapi-fitur";
 import { pathPeminjaman, skemaPeminjaman } from "./openapi-peminjaman";
 const respons = (deskripsi: string, skema: string) => ({
   description: deskripsi,
@@ -304,3 +305,4 @@ export const openapi: Record<string, unknown> = {
 };
 Object.assign(openapi.paths as object, pathPeminjaman);
 Object.assign((openapi.components as { schemas: object }).schemas, skemaPeminjaman);
+Object.assign(openapi.paths as object, pathFitur);

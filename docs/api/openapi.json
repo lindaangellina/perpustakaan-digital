@@ -629,6 +629,2166 @@
           }
         }
       }
+    },
+    "/admin/reservasi": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Daftar reservasi",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MENUNGGU",
+                "SIAP_DIAMBIL",
+                "DIPINJAM",
+                "DIBATALKAN",
+                "KEDALUWARSA"
+              ]
+            }
+          },
+          {
+            "name": "halaman",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "ukuran",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaftarReservasiAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidasi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/reservasi/{id}/pinjamkan": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Serahkan buku (SIAP_DIAMBIL menjadi DIPINJAM)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Peminjaman dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Peminjaman"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "kode: STATUS_TIDAK_SESUAI atau BATAS_AMBIL_LEWAT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/peminjaman": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Daftar peminjaman",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DIPINJAM",
+                "DIKEMBALIKAN"
+              ]
+            }
+          },
+          {
+            "name": "halaman",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "ukuran",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaftarPeminjaman"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidasi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/peminjaman/{id}/kembali": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Terima pengembalian; denda dihitung server",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Peminjaman"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "kode: SUDAH_DIKEMBALIKAN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/denda": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Daftar denda",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BELUM_LUNAS",
+                "LUNAS",
+                "DIBEBASKAN"
+              ]
+            }
+          },
+          {
+            "name": "halaman",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "ukuran",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaftarDenda"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidasi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/denda/{id}": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Tandai lunas atau bebaskan (alasan wajib bila dibebaskan)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UbahDenda"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Denda"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "kode: STATUS_TIDAK_SESUAI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidasi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/peminjaman/saya": {
+      "get": {
+        "tags": [
+          "Peminjaman"
+        ],
+        "summary": "Peminjaman milik sendiri (no-store)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "halaman",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "ukuran",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaftarPeminjaman"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidasi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/denda/saya": {
+      "get": {
+        "tags": [
+          "Peminjaman"
+        ],
+        "summary": "Denda milik sendiri (no-store)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "halaman",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "ukuran",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaftarDenda"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran tidak berhak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidasi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/push/kunci-publik": {
+      "get": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Kunci publik VAPID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/push/langganan": {
+      "post": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Simpan langganan push",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string"
+                      },
+                      "auth": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "keys"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Hapus langganan push",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/notifikasi/saya": {
+      "get": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "50 notifikasi terbaru",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/notifikasi/{id}/dibaca": {
+      "patch": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Tandai sudah dibaca",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/ringkasan": {
+      "get": {
+        "tags": [
+          "Laporan"
+        ],
+        "summary": "Ringkasan angka untuk dashboard",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/laporan/peminjaman": {
+      "get": {
+        "tags": [
+          "Laporan"
+        ],
+        "summary": "Unduh PDF peminjaman",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dari",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "sampai",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/laporan/denda": {
+      "get": {
+        "tags": [
+          "Laporan"
+        ],
+        "summary": "Unduh PDF denda",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dari",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "sampai",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/ulasan": {
+      "post": {
+        "tags": [
+          "Ulasan"
+        ],
+        "summary": "Kirim ulasan (buku sudah dikembalikan)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "peminjaman_id": {
+                    "type": "integer"
+                  },
+                  "rating": {
+                    "type": "integer"
+                  },
+                  "komentar": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "peminjaman_id",
+                  "rating"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/ulasan": {
+      "get": {
+        "tags": [
+          "Ulasan"
+        ],
+        "summary": "Semua ulasan untuk moderasi",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/ulasan/{id}/sembunyikan": {
+      "patch": {
+        "tags": [
+          "Ulasan"
+        ],
+        "summary": "Sembunyikan ulasan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alasan": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "alasan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/buku": {
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Tambah buku",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": {
+                    "type": "string"
+                  },
+                  "isbn": {
+                    "type": "string"
+                  },
+                  "sinopsis": {
+                    "type": "string"
+                  },
+                  "kategori_id": {
+                    "type": "integer"
+                  },
+                  "penerbit_id": {
+                    "type": "integer"
+                  },
+                  "penulis_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "judul",
+                  "kategori_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/buku/{id}": {
+      "patch": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Ubah buku",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": {
+                    "type": "string"
+                  },
+                  "isbn": {
+                    "type": "string"
+                  },
+                  "sinopsis": {
+                    "type": "string"
+                  },
+                  "kategori_id": {
+                    "type": "integer"
+                  },
+                  "penerbit_id": {
+                    "type": "integer"
+                  },
+                  "penulis_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Hapus buku (409 bila masih dipakai)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/buku/{id}/cover": {
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Unggah cover (JPG/PNG/WEBP, maks 2 MB)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cover": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "cover"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/buku/{id}/eksemplar": {
+      "get": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Daftar eksemplar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Tambah eksemplar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kode": {
+                    "type": "string"
+                  },
+                  "rak_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kode"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/eksemplar/{id}": {
+      "patch": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Ubah rak atau status (TERSEDIA/RUSAK)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rak_id": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "TERSEDIA",
+                      "RUSAK"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/kategori": {
+      "get": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Daftar kategori",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Tambah kategori",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/kategori/{id}": {
+      "patch": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Ubah kategori",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Hapus kategori",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/penulis": {
+      "get": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Daftar penulis",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Tambah penulis",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/penulis/{id}": {
+      "patch": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Ubah penulis",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Hapus penulis",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/penerbit": {
+      "get": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Daftar penerbit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Tambah penerbit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/penerbit/{id}": {
+      "patch": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Ubah penerbit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nama"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Hapus penerbit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/rak": {
+      "get": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Daftar rak",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Tambah rak",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kode"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/rak/{id}": {
+      "patch": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Ubah rak",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kode"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kelola"
+        ],
+        "summary": "Hapus rak",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1071,6 +3231,334 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Reservasi"
+            }
+          },
+          "halaman": {
+            "type": "integer"
+          },
+          "ukuran": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "total_halaman": {
+            "type": "integer"
+          },
+          "diambil_pada": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Peminjaman": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DIPINJAM",
+              "DIKEMBALIKAN"
+            ]
+          },
+          "terlambat": {
+            "type": "boolean"
+          },
+          "tgl_pinjam": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jatuh_tempo": {
+            "type": "string",
+            "format": "date"
+          },
+          "tgl_kembali": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "siswa": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nomor_induk": {
+                "type": "string"
+              },
+              "nama": {
+                "type": "string"
+              },
+              "kelas": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "buku": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "judul": {
+                "type": "string"
+              }
+            }
+          },
+          "eksemplar": {
+            "type": "object",
+            "properties": {
+              "kode": {
+                "type": "string"
+              }
+            }
+          },
+          "denda": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "hari_terlambat": {
+                "type": "integer"
+              },
+              "tarif_per_hari": {
+                "type": "integer"
+              },
+              "nominal": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "BELUM_LUNAS",
+                  "LUNAS",
+                  "DIBEBASKAN"
+                ]
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "Denda": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "peminjaman_id": {
+            "type": "integer"
+          },
+          "siswa": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nomor_induk": {
+                "type": "string"
+              },
+              "nama": {
+                "type": "string"
+              },
+              "kelas": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "buku": {
+            "type": "object",
+            "properties": {
+              "judul": {
+                "type": "string"
+              }
+            }
+          },
+          "hari_terlambat": {
+            "type": "integer"
+          },
+          "tarif_per_hari": {
+            "type": "integer"
+          },
+          "nominal": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BELUM_LUNAS",
+              "LUNAS",
+              "DIBEBASKAN"
+            ]
+          },
+          "dibuat_pada": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lunas_pada": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pembebasan": {
+            "type": "object",
+            "properties": {
+              "alasan": {
+                "type": "string"
+              },
+              "waktu": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "ReservasiAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "dibuat_pada": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "batas_ambil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "siswa": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nomor_induk": {
+                "type": "string"
+              },
+              "nama": {
+                "type": "string"
+              },
+              "kelas": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "buku": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "judul": {
+                "type": "string"
+              }
+            }
+          },
+          "eksemplar": {
+            "type": "object",
+            "properties": {
+              "kode": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "UbahDenda": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "LUNAS",
+              "DIBEBASKAN"
+            ]
+          },
+          "alasan": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "DaftarPeminjaman": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Peminjaman"
+            }
+          },
+          "halaman": {
+            "type": "integer"
+          },
+          "ukuran": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "total_halaman": {
+            "type": "integer"
+          },
+          "diambil_pada": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DaftarDenda": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Denda"
+            }
+          },
+          "halaman": {
+            "type": "integer"
+          },
+          "ukuran": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "total_halaman": {
+            "type": "integer"
+          },
+          "diambil_pada": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DaftarReservasiAdmin": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservasiAdmin"
             }
           },
           "halaman": {
