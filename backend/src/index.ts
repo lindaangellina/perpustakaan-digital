@@ -11,12 +11,14 @@ import { bukuRouter } from "./modules/buku/buku.routes";
 import { kategoriRouter } from "./modules/kategori/kategori.routes";
 import { reservasiRouter } from "./modules/reservasi/reservasi.routes";
 import { adminRouter, dendaRouter, peminjamanRouter } from "./modules/peminjaman/peminjaman.routes";
+import { pasangFitur } from "./fitur";
 import { openapi } from "./openapi";
 
 const app = express();
 app.disable("x-powered-by");
 app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json({ limit: "100kb" }));
+pasangFitur(app);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
