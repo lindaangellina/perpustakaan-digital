@@ -2789,6 +2789,263 @@
           }
         }
       }
+    },
+    "/auth/ganti-password": {
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Ganti password sendiri",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password_lama": {
+                    "type": "string"
+                  },
+                  "password_baru": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "password_lama",
+                  "password_baru"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/pengguna": {
+      "get": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Daftar pengguna",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "halaman",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ukuran",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Tambah pengguna",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nomor_induk": {
+                    "type": "string"
+                  },
+                  "nama": {
+                    "type": "string"
+                  },
+                  "kelas": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN",
+                      "SISWA"
+                    ]
+                  },
+                  "password_awal": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nomor_induk",
+                  "nama",
+                  "role",
+                  "password_awal"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/admin/pengguna/{id}": {
+      "patch": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Ubah atau nonaktifkan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  },
+                  "kelas": {
+                    "type": "string"
+                  },
+                  "aktif": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
+    "/pengingat/jatuh-tempo": {
+      "post": {
+        "tags": [
+          "Pengingat"
+        ],
+        "summary": "Kirim pengingat (token Admin atau header x-kunci-pengingat)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -12,7 +12,7 @@
     "openapi:export": "tsx src/export-openapi.ts",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "uji:bersamaan": "tsx src/uji-bersamaan.ts",
-    "test:integrasi": "tsx --test src/alur.integrasi.ts"
+    "test:integrasi": "tsx --test --test-concurrency=1 \"src/**/*.integrasi.ts\""
   },
   "keywords": [],
   "author": "",
