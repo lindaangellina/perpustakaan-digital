@@ -1,3 +1,4 @@
+import { pathPeminjaman, skemaPeminjaman } from "./openapi-peminjaman";
 const respons = (deskripsi: string, skema: string) => ({
   description: deskripsi,
   content: { "application/json": { schema: { $ref: `#/components/schemas/${skema}` } } },
@@ -301,3 +302,5 @@ export const openapi: Record<string, unknown> = {
     },
   },
 };
+Object.assign(openapi.paths as object, pathPeminjaman);
+Object.assign((openapi.components as { schemas: object }).schemas, skemaPeminjaman);
