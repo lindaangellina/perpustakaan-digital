@@ -99,4 +99,6 @@ tambah("patch", "/admin/pengguna/{id}", "Pengguna", "Ubah atau nonaktifkan", {
 });
 tambah("post", "/pengingat/jatuh-tempo", "Pengingat", "Kirim pengingat (token Admin atau header x-kunci-pengingat)");
 
+tambah("get", "/rekomendasi", "Katalog", "Maksimal 5 rekomendasi untuk Siswa (no-store)");
+
 export const pathFitur = paths;
