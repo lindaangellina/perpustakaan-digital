@@ -78,4 +78,25 @@ for (const [nama, kolom] of [["kategori", "nama"], ["penulis", "nama"], ["penerb
   tambah("patch", `/admin/${nama}/{id}`, "Kelola", `Ubah ${nama}`, { body });
   tambah("delete", `/admin/${nama}/{id}`, "Kelola", `Hapus ${nama}`, { kode: 204 });
 }
+
+tambah("patch", "/auth/ganti-password", "Auth", "Ganti password sendiri", {
+  kode: 204,
+  body: objek({ password_lama: s, password_baru: s }, ["password_lama", "password_baru"]),
+});
+const q = (name: string) => ({ name, in: "query", schema: { type: "string" } });
+tambah("get", "/admin/pengguna", "Pengguna", "Daftar pengguna", { query: [q("q"), q("role"), q("halaman"), q("ukuran")] });
+tambah("post", "/admin/pengguna", "Pengguna", "Tambah pengguna", {
+  kode: 201,
+  body: objek({ nomor_induk: s, nama: s, kelas: s, role: { type: "string", enum: ["ADMIN", "SISWA"] }, password_awal: s }, [
+    "nomor_induk",
+    "nama",
+    "role",
+    "password_awal",
+  ]),
+});
+tambah("patch", "/admin/pengguna/{id}", "Pengguna", "Ubah atau nonaktifkan", {
+  body: objek({ nama: s, kelas: s, aktif: b }),
+});
+tambah("post", "/pengingat/jatuh-tempo", "Pengingat", "Kirim pengingat (token Admin atau header x-kunci-pengingat)");
+
 export const pathFitur = paths;
