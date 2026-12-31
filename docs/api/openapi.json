@@ -3046,6 +3046,34 @@
           }
         }
       }
+    },
+    "/rekomendasi": {
+      "get": {
+        "tags": [
+          "Katalog"
+        ],
+        "summary": "Maksimal 5 rekomendasi untuk Siswa (no-store)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
     }
   },
   "components": {
