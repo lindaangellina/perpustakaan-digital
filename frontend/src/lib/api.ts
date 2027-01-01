@@ -49,8 +49,10 @@ function pesanBawaan(status: number): string {
 
 function ambilFieldErrors(data: unknown): Record<string, string> {
   const hasil: Record<string, string> = {}
-  if (!adalahObjek(data) || !adalahObjek(data.errors)) return hasil
-  for (const [kolom, nilai] of Object.entries(data.errors)) {
+  if (!adalahObjek(data)) return hasil
+  const sumber = adalahObjek(data.kolom) ? data.kolom : adalahObjek(data.errors) ? data.errors : null
+  if (!sumber) return hasil
+  for (const [kolom, nilai] of Object.entries(sumber)) {
     if (typeof nilai === 'string') hasil[kolom] = nilai
     else if (Array.isArray(nilai) && typeof nilai[0] === 'string') hasil[kolom] = nilai[0]
   }
@@ -102,7 +104,7 @@ export async function apiFetch<T>(path: string, opsi: OpsiRequest = {}): Promise
   if (status >= 400) {
     // 401 saat login berarti password salah, bukan sesi habis
     if (status === 401 && path !== '/auth/login') saatTidakSah?.()
-    const pesan = adalahObjek(data) && typeof data.message === 'string' ? data.message : pesanBawaan(status)
+    const pesan = adalahObjek(data) && typeof data.pesan === 'string' ? data.pesan : adalahObjek(data) && typeof data.message === 'string' ? data.message : pesanBawaan(status)
     throw new ApiError(status, pesan, status === 422 ? ambilFieldErrors(data) : {})
   }
 

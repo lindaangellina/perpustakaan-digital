@@ -13,8 +13,8 @@ export default function ProtectedRoute({ peran }: { peran?: Peran }) {
   if (pengguna.wajib_ganti_password && lokasi.pathname !== '/ganti-password') {
     return <Navigate to="/ganti-password" replace />
   }
-  if (peran && pengguna.peran !== peran) {
-    return <Navigate to={halamanAwal(pengguna.peran)} replace state={{ pesan: 'Halaman ini tidak tersedia untuk akun Anda.' }} />
+  if (peran && pengguna.role !== peran) {
+    return <Navigate to={halamanAwal(pengguna.role)} replace state={{ pesan: 'Halaman ini tidak tersedia untuk akun Anda.' }} />
   }
   return <Outlet />
 }

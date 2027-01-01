@@ -6,6 +6,7 @@ import { z } from 'zod'
 import Pesan from '../components/Pesan'
 import TextField from '../components/TextField'
 import Tombol from '../components/Tombol'
+import TombolTema from '../components/TombolTema'
 import { ApiError, apiFetch } from '../lib/api'
 import { halamanAwal, useAuth } from '../lib/authContext'
 
@@ -36,11 +37,11 @@ export default function GantiPassword() {
     setPesan(null)
     try {
       await apiFetch('/auth/ganti-password', {
-        method: 'POST',
+        method: 'PATCH',
         body: { password_lama: nilai.password_lama, password_baru: nilai.password_baru },
       })
       tandaiPasswordSudahDiganti()
-      navigate(pengguna ? halamanAwal(pengguna.peran) : '/', { replace: true })
+      navigate(pengguna ? halamanAwal(pengguna.role) : '/', { replace: true })
     } catch (galat) {
       if (galat instanceof ApiError && galat.status === 422) {
         for (const [kolom, teks] of Object.entries(galat.fieldErrors)) {
@@ -53,7 +54,8 @@ export default function GantiPassword() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-8">
+    <main className="relative mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-8">
+      <div className="absolute right-4 top-4"><TombolTema /></div>
       <div className="text-center">
         <h1 className="text-2xl font-bold">Ganti password</h1>
         {pengguna?.wajib_ganti_password && (

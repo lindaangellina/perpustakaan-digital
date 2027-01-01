@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { apiFetch, ambilToken, aturSaatTidakSah, hapusToken, simpanToken } from './api'
+import { apiFetch, ambilToken, aturSaatTidakSah, hapusToken, simpanToken, PAKAI_MOCK } from './api'
 import { AuthContext } from './authContext'
 import { bacaItem, hapusItem, tulisItem } from './penyimpanan'
 import type { LoginResponse, Pengguna } from '../types'
@@ -11,11 +11,7 @@ function bacaPengguna(): Pengguna | null {
   if (!ambilToken()) return null
   const teks = bacaItem(KUNCI_PENGGUNA)
   if (!teks) return null
-  try {
-    return JSON.parse(teks) as Pengguna
-  } catch {
-    return null
-  }
+  try { return JSON.parse(teks) as Pengguna } catch { return null }
 }
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
@@ -29,10 +25,26 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear()
   }, [queryClient])
 
-  // Jika server bilang sesi habis (401), langsung keluar.
   useEffect(() => {
     aturSaatTidakSah(keluar)
     return () => aturSaatTidakSah(null)
+  }, [keluar])
+
+  // Verifikasi token tersimpan terhadap backend; data profil lokal bukan sumber otoritatif.
+  useEffect(() => {
+    if (!ambilToken() || PAKAI_MOCK) return
+    let aktif = true
+    apiFetch<Pengguna>('/auth/saya')
+      .then((profil) => {
+        if (!aktif) return
+        tulisItem(KUNCI_PENGGUNA, JSON.stringify(profil))
+        setPengguna(profil)
+      })
+      .catch((galat) => {
+        // Jangan menghapus sesi ketika server sementara tidak dapat dijangkau.
+        if (aktif && galat instanceof Error && 'status' in galat && (galat as {status:number}).status === 401) keluar()
+      })
+    return () => { aktif = false }
   }, [keluar])
 
   const masuk = useCallback(async (nomorInduk: string, password: string) => {
@@ -53,10 +65,6 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setPengguna(baru)
   }, [pengguna])
 
-  const nilai = useMemo(
-    () => ({ pengguna, masuk, keluar, tandaiPasswordSudahDiganti }),
-    [pengguna, masuk, keluar, tandaiPasswordSudahDiganti],
-  )
-
+  const nilai = useMemo(() => ({ pengguna, masuk, keluar, tandaiPasswordSudahDiganti }), [pengguna, masuk, keluar, tandaiPasswordSudahDiganti])
   return <AuthContext.Provider value={nilai}>{children}</AuthContext.Provider>
 }

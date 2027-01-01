@@ -5,5 +5,5 @@ import LayoutSiswa from './LayoutSiswa'
 // Untuk halaman yang dipakai semua peran (misalnya Akun): pilih layout sesuai peran.
 export default function LayoutPeran() {
   const { pengguna } = useAuth()
-  return pengguna?.peran === 'ADMIN' ? <LayoutAdmin /> : <LayoutSiswa />
+  return pengguna?.role === 'ADMIN' ? <LayoutAdmin /> : <LayoutSiswa />
 }

@@ -33,6 +33,7 @@ function publik(r: ReservasiMock): Reservasi {
     dibuat_pada: r.dibuat_pada,
     batas_ambil: r.batas_ambil,
     posisi_antrean: r.posisi_antrean,
+    eksemplar: r.eksemplar,
     peminjaman: r.peminjaman,
     sudah_diulas: r.sudah_diulas,
   }
@@ -97,7 +98,7 @@ function tangani(req: PermintaanMock): JawabanMock {
   if (!akun) return jawab(401, { message: 'Sesi berakhir. Silakan masuk lagi.' })
   const pengguna = akun.pengguna
 
-  if (method === 'POST' && path === '/auth/ganti-password') {
+  if (method === 'PATCH' && path === '/auth/ganti-password') {
     const body = isiBody(req.body)
     const lama = String(body.password_lama ?? '')
     const baru = String(body.password_baru ?? '')
@@ -107,10 +108,10 @@ function tangani(req: PermintaanMock): JawabanMock {
     if (Object.keys(errors).length > 0) return jawab(422, { message: 'Data belum benar', errors })
     akun.password = baru
     pengguna.wajib_ganti_password = false
-    return jawab(200, { message: 'Password berhasil diganti' })
+    return jawab(204, null)
   }
 
-  if (method === 'GET' && path === '/kategori') return jawab(200, daftarKategori)
+  if (method === 'GET' && path === '/kategori') return jawab(200, { data: daftarKategori, diambil_pada: waktu(0) })
 
   if (method === 'GET' && path === '/buku') {
     const q = (req.params.q ?? '').toLowerCase()
@@ -126,6 +127,7 @@ function tangani(req: PermintaanMock): JawabanMock {
     const hasil: DaftarBuku = {
       data: cocok.slice((halaman - 1) * UKURAN_HALAMAN, halaman * UKURAN_HALAMAN).map((b) => ({ ...b })),
       halaman,
+      ukuran: UKURAN_HALAMAN,
       total_halaman: totalHalaman,
       total: cocok.length,
     }
@@ -139,28 +141,45 @@ function tangani(req: PermintaanMock): JawabanMock {
     const ulasan = ulasanContoh[buku.id] ?? []
     const rata = ulasan.length ? ulasan.reduce((jumlah, u) => jumlah + u.rating, 0) / ulasan.length : null
     const hasil: BukuDetail = {
-      ...buku,
+      id: buku.id, judul: buku.judul, cover: buku.cover, kategori: buku.kategori,
+      penulis: buku.penulis.map((nama, indeks) => ({ id: indeks + 1, nama })),
+      total_eksemplar: buku.total_eksemplar, tersedia: buku.tersedia,
+      rating_rata: rata, jumlah_ulasan: ulasan.length,
       isbn: `978-602-0000-${String(buku.id).padStart(2, '0')}-0`,
       sinopsis: `Sinopsis singkat buku "${buku.judul}". Ini data contoh untuk percobaan tampilan.`,
-      penerbit: 'Penerbit Contoh',
-      rak: `A-${buku.id}`,
-      rata_rating: rata,
-      ulasan,
+      penerbit: { id: 1, nama: 'Penerbit Contoh' }, rak: [`A-${buku.id}`],
     }
     return jawab(200, hasil)
   }
 
+  const cocokUlasan = /^\/buku\/(\d+)\/ulasan$/.exec(path)
+  if (method === 'GET' && cocokUlasan) {
+    const daftar = ulasanContoh[Number(cocokUlasan[1])] ?? []
+    return jawab(200, { data: daftar, halaman: 1, ukuran: 10, total: daftar.length, total_halaman: 1 })
+  }
+
+  if (method === 'GET' && path === '/reservasi') {
+    if (pengguna.role !== 'ADMIN') return jawab(403, { message: 'Hanya Admin yang dapat melihat seluruh reservasi' })
+    const semua = [...reservasi]
+      .sort((a, b) => b.dibuat_pada.localeCompare(a.dibuat_pada))
+      .map((r) => {
+        const pemilik = daftarPengguna.find((a) => a.pengguna.id === r.user_id)?.pengguna
+        return { ...publik(r), siswa: pemilik ? { nama: pemilik.nama, nomor_induk: pemilik.nomor_induk, kelas: pemilik.kelas } : null }
+      })
+    return jawab(200, { data: semua, halaman: 1, ukuran: semua.length, total: semua.length, total_halaman: 1, diambil_pada: waktu(0) })
+  }
+
   if (method === 'GET' && path === '/reservasi/saya') {
-    if (pengguna.peran !== 'SISWA') return jawab(403, { message: 'Hanya untuk Siswa' })
+    if (pengguna.role !== 'SISWA') return jawab(403, { message: 'Hanya untuk Siswa' })
     const milik = reservasi
       .filter((r) => r.user_id === pengguna.id)
       .sort((a, b) => b.dibuat_pada.localeCompare(a.dibuat_pada))
       .map(publik)
-    return jawab(200, milik)
+    return jawab(200, { data: milik, halaman: 1, ukuran: 50, total: milik.length, total_halaman: 1, diambil_pada: waktu(0) })
   }
 
   if (method === 'POST' && path === '/reservasi') {
-    if (pengguna.peran !== 'SISWA') return jawab(403, { message: 'Hanya Siswa yang dapat mereservasi' })
+    if (pengguna.role !== 'SISWA') return jawab(403, { message: 'Hanya Siswa yang dapat mereservasi' })
     const bukuId = Number(isiBody(req.body).buku_id)
     const buku = daftarBuku.find((b) => b.id === bukuId)
     if (!buku) return jawab(404, { message: 'Buku tidak ditemukan' })
@@ -179,6 +198,7 @@ function tangani(req: PermintaanMock): JawabanMock {
       dibuat_pada: waktu(0),
       batas_ambil: null,
       posisi_antrean: null,
+      eksemplar: null,
       peminjaman: null,
       sudah_diulas: false,
     }

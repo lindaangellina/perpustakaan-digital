@@ -67,9 +67,9 @@ export default function Katalog() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Katalog</h1>
+      <div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Jelajahi koleksi</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight">Katalog buku</h1><p className="mt-1 text-sm text-muted">Temukan bacaan yang sesuai dengan minatmu.</p></div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2">
         <div>
           <label htmlFor="cari" className="mb-1 block text-sm font-medium">
             Cari judul atau penulis
@@ -80,7 +80,7 @@ export default function Katalog() {
             value={teks}
             onChange={(e) => setTeks(e.target.value)}
             placeholder="Contoh: Laskar"
-            className="min-h-11 w-full rounded-lg border border-line bg-surface px-3"
+            className="min-h-12 w-full rounded-xl border border-line bg-page px-3.5 text-fg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div>
@@ -91,10 +91,10 @@ export default function Katalog() {
             id="kategori"
             value={kategori}
             onChange={(e) => ubahKategori(e.target.value)}
-            className="min-h-11 w-full rounded-lg border border-line bg-surface px-3"
+            className="min-h-12 w-full rounded-xl border border-line bg-page px-3.5 text-fg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="">Semua kategori</option>
-            {daftarKategori.data?.map((k) => (
+            {daftarKategori.data?.data.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.nama}
               </option>
