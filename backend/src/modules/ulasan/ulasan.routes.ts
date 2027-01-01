@@ -62,3 +62,16 @@ ulasanRouter.patch("/admin/ulasan/:id/sembunyikan", khususAdmin, async (req: Req
   if (!baris[0]) throw new AppError(404, "ULASAN_TIDAK_DITEMUKAN", "Ulasan tidak ditemukan");
   res.json(baris[0]);
 });
+
+// Alasan dan petugas yang tersimpan selalu milik tindakan moderasi terakhir
+ulasanRouter.patch("/admin/ulasan/:id/tampilkan", khususAdmin, async (req: Request, res: Response) => {
+  const { id } = validasi(idParam, req.params);
+  const { alasan } = validasi(sembunyikanDto, req.body);
+  const [baris] = await AppDataSource.query(
+    `UPDATE ulasan SET disembunyikan = false, alasan_sembunyi = $2, admin_id = $3 WHERE id = $1
+     RETURNING id, disembunyikan, alasan_sembunyi`,
+    [id, alasan, idPengguna(req)],
+  );
+  if (!baris[0]) throw new AppError(404, "ULASAN_TIDAK_DITEMUKAN", "Ulasan tidak ditemukan");
+  res.json(baris[0]);
+});

@@ -1750,6 +1750,62 @@
         }
       }
     },
+    "/admin/ulasan/{id}/tampilkan": {
+      "patch": {
+        "tags": [
+          "Ulasan"
+        ],
+        "summary": "Tampilkan kembali ulasan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alasan": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "alasan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "403": {
+            "description": "Peran tidak berhak"
+          },
+          "422": {
+            "description": "Input tidak valid"
+          }
+        }
+      }
+    },
     "/admin/buku": {
       "post": {
         "tags": [
