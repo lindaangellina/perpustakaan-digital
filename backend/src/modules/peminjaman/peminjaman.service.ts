@@ -136,7 +136,12 @@ export const daftarDenda = (dto: Halaman & { status?: string }, userId?: number)
 export const daftarReservasiAdmin = (dto: Halaman & { status?: string }) =>
   halamankan(
     `SELECT r.id, r.status, r.dibuat_pada, r.batas_ambil, u.id AS siswa_id, u.nomor_induk, u.nama, u.kelas,
-            b.id AS buku_id, b.judul, e.kode AS eksemplar_kode
+            b.id AS buku_id, b.judul, e.kode AS eksemplar_kode,
+            CASE WHEN r.status = 'MENUNGGU' THEN
+              (SELECT count(*)::int FROM reservasi r2
+                WHERE r2.buku_id = r.buku_id AND r2.status = 'MENUNGGU'
+                  AND (r2.dibuat_pada, r2.id) <= (r.dibuat_pada, r.id))
+            END AS posisi_antrean
        FROM reservasi r
        JOIN users u ON u.id = r.user_id
        JOIN buku b ON b.id = r.buku_id
@@ -149,6 +154,7 @@ export const daftarReservasiAdmin = (dto: Halaman & { status?: string }) =>
       status: r.status,
       dibuat_pada: r.dibuat_pada,
       batas_ambil: r.batas_ambil,
+      posisi_antrean: r.posisi_antrean,
       siswa: { id: r.siswa_id, nomor_induk: r.nomor_induk, nama: r.nama, kelas: r.kelas },
       buku: { id: r.buku_id, judul: r.judul },
       eksemplar: r.eksemplar_kode ? { kode: r.eksemplar_kode } : null,
