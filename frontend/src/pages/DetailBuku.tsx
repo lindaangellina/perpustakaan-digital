@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router'
-import { useBuatReservasi, useDetailBuku } from '../api/queries'
+import { useBuatReservasi, useDetailBuku, useUlasanBuku } from '../api/queries'
 import ErrorState from '../components/ErrorState'
 import Pesan from '../components/Pesan'
 import Skeleton from '../components/Skeleton'
@@ -13,6 +13,7 @@ export default function DetailBuku() {
   const idBuku = Number(id)
   const { data, isPending, isError, error, refetch } = useDetailBuku(idBuku)
   const reservasi = useBuatReservasi()
+  const ulasanQuery = useUlasanBuku(idBuku)
 
   if (!Number.isInteger(idBuku) || idBuku <= 0) {
     return <ErrorState pesan="Alamat buku tidak valid." />
@@ -52,18 +53,18 @@ export default function DetailBuku() {
         </div>
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">{data.judul}</h1>
-          <p className="text-muted">{data.penulis.join(', ')}</p>
+          <p className="text-muted">{data.penulis.map((p) => p.nama).join(', ')}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-muted">Kategori</dt>
             <dd>{data.kategori.nama}</dd>
             <dt className="text-muted">Penerbit</dt>
-            <dd>{data.penerbit ?? '-'}</dd>
+            <dd>{data.penerbit?.nama ?? '-'}</dd>
             <dt className="text-muted">ISBN</dt>
             <dd>{data.isbn ?? '-'}</dd>
             <dt className="text-muted">Rak</dt>
-            <dd>{data.rak ?? '-'}</dd>
+            <dd>{data.rak.length ? data.rak.join(', ') : '-'}</dd>
             <dt className="text-muted">Rating</dt>
-            <dd>{data.rata_rating ? `${data.rata_rating.toFixed(1)} / 5` : 'Belum ada rating'}</dd>
+            <dd className="flex items-center gap-2">{data.rating_rata !== null ? <><span className="tracking-wide text-amber-500" aria-label={`${data.rating_rata.toFixed(1)} dari 5 bintang`}>{'★'.repeat(Math.round(data.rating_rata))}{'☆'.repeat(5 - Math.round(data.rating_rata))}</span><span>{data.rating_rata.toFixed(1)} / 5</span></> : 'Belum ada rating'}</dd>
           </dl>
           <div>
             {habis ? (
@@ -100,15 +101,17 @@ export default function DetailBuku() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Ulasan</h2>
-        {data.ulasan.length === 0 ? (
+        {(ulasanQuery.data?.data.length ?? 0) === 0 ? (
           <p className="text-sm text-muted">Belum ada ulasan.</p>
         ) : (
           <ul className="space-y-3">
-            {data.ulasan.map((u) => (
+            {(ulasanQuery.data?.data ?? []).map((u) => (
               <li key={u.id} className="rounded-lg border border-line bg-surface p-3 text-sm">
-                <p className="font-semibold">
-                  {u.nama_siswa} · {u.rating}/5
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="font-semibold">{u.pengguna.nama}</p>
+                  <span className="tracking-wide text-amber-500" aria-label={`${u.rating} dari 5 bintang`}>{'★'.repeat(u.rating)}{'☆'.repeat(5 - u.rating)}</span>
+                  <span className="text-xs text-muted">{u.rating}/5</span>
+                </div>
                 {u.komentar && <p className="mt-1">{u.komentar}</p>}
                 <p className="mt-1 text-xs text-muted">{formatTanggal(u.dibuat_pada)}</p>
               </li>

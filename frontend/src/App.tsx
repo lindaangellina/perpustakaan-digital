@@ -8,18 +8,17 @@ import Akun from './pages/Akun'
 import Beranda from './pages/Beranda'
 import DetailBuku from './pages/DetailBuku'
 import GantiPassword from './pages/GantiPassword'
-import HalamanJudul from './pages/HalamanJudul'
 import Katalog from './pages/Katalog'
 import Login from './pages/Login'
 import Riwayat from './pages/Riwayat'
+import ReservasiAdmin from './pages/ReservasiAdmin'
 import TidakDitemukan from './pages/TidakDitemukan'
+import { BukuAdmin, DashboardAdmin, DendaAdmin, DendaSiswa, FormBukuAdmin, LaporanAdmin, MasterAdmin, NotifikasiSiswa, PengembalianAdmin, PenggunaAdmin, UlasanAdmin } from './pages/Workspace'
 
 function RuteAwal() {
   const { pengguna } = useAuth()
-  return <Navigate to={pengguna ? halamanAwal(pengguna.peran) : '/login'} replace />
+  return <Navigate to={pengguna ? halamanAwal(pengguna.role) : '/login'} replace />
 }
-
-const NANTI = 'Halaman ini dikerjakan di Minggu 3.'
 
 export default function App() {
   return (
@@ -42,24 +41,25 @@ export default function App() {
           <Route path="/katalog" element={<Katalog />} />
           <Route path="/buku/:id" element={<DetailBuku />} />
           <Route path="/riwayat" element={<Riwayat />} />
-          <Route path="/denda" element={<HalamanJudul judul="Denda" catatan={NANTI} />} />
-          <Route path="/notifikasi" element={<HalamanJudul judul="Notifikasi" catatan={NANTI} />} />
+          <Route path="/denda" element={<DendaSiswa />} />
+          <Route path="/notifikasi" element={<NotifikasiSiswa />} />
         </Route>
       </Route>
 
       {/* Admin: judul saja dulu */}
       <Route element={<ProtectedRoute peran="ADMIN" />}>
         <Route element={<LayoutAdmin />}>
-          <Route path="/admin" element={<HalamanJudul judul="Dashboard Admin" catatan={NANTI} />} />
-          <Route path="/admin/buku" element={<HalamanJudul judul="Kelola Buku" catatan={NANTI} />} />
-          <Route path="/admin/buku/baru" element={<HalamanJudul judul="Tambah Buku" catatan={NANTI} />} />
-          <Route path="/admin/buku/:id" element={<HalamanJudul judul="Ubah Buku dan Eksemplar" catatan={NANTI} />} />
-          <Route path="/admin/master" element={<HalamanJudul judul="Data Master" catatan={NANTI} />} />
-          <Route path="/admin/peminjaman" element={<HalamanJudul judul="Peminjaman" catatan={NANTI} />} />
-          <Route path="/admin/denda" element={<HalamanJudul judul="Denda" catatan={NANTI} />} />
-          <Route path="/admin/pengguna" element={<HalamanJudul judul="Kelola Pengguna" catatan={NANTI} />} />
-          <Route path="/admin/ulasan" element={<HalamanJudul judul="Moderasi Ulasan" catatan={NANTI} />} />
-          <Route path="/admin/laporan" element={<HalamanJudul judul="Laporan" catatan={NANTI} />} />
+          <Route path="/admin" element={<DashboardAdmin />} />
+          <Route path="/admin/buku" element={<BukuAdmin />} />
+          <Route path="/admin/buku/baru" element={<FormBukuAdmin />} />
+          <Route path="/admin/buku/:id" element={<FormBukuAdmin />} />
+          <Route path="/admin/master" element={<MasterAdmin />} />
+          <Route path="/admin/peminjaman" element={<ReservasiAdmin />} />
+          <Route path="/admin/pengembalian" element={<PengembalianAdmin />} />
+          <Route path="/admin/denda" element={<DendaAdmin />} />
+          <Route path="/admin/pengguna" element={<PenggunaAdmin />} />
+          <Route path="/admin/ulasan" element={<UlasanAdmin />} />
+          <Route path="/admin/laporan" element={<LaporanAdmin />} />
         </Route>
       </Route>
 

@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
@@ -7,6 +6,7 @@ import { z } from 'zod'
 import Pesan from '../components/Pesan'
 import TextField from '../components/TextField'
 import Tombol from '../components/Tombol'
+import TombolTema from '../components/TombolTema'
 import { ApiError } from '../lib/api'
 import { halamanAwal, useAuth } from '../lib/authContext'
 import { NAMA_APLIKASI } from '../lib/konfigurasi'
@@ -15,175 +15,62 @@ const skema = z.object({
   nomor_induk: z.string().trim().min(1, 'NIS/NIP wajib diisi'),
   password: z.string().min(1, 'Password wajib diisi'),
 })
-
 type IsianLogin = z.infer<typeof skema>
 
 export default function Login() {
   const { pengguna, masuk } = useAuth()
   const navigate = useNavigate()
-
   const [pesan, setPesan] = useState<string | null>(null)
-  const [passwordTerlihat, setPasswordTerlihat] = useState(false)
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<IsianLogin>({ resolver: zodResolver(skema) })
 
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<IsianLogin>({
-    resolver: zodResolver(skema),
-  })
-
-  if (pengguna) {
-    return (
-      <Navigate
-        to={pengguna.wajib_ganti_password
-          ? '/ganti-password'
-          : halamanAwal(pengguna.peran)}
-        replace
-      />
-    )
-  }
+  if (pengguna) return <Navigate to={pengguna.wajib_ganti_password ? '/ganti-password' : halamanAwal(pengguna.role)} replace />
 
   async function kirim(nilai: IsianLogin) {
     setPesan(null)
-
     try {
       const baru = await masuk(nilai.nomor_induk, nilai.password)
-
-      navigate(
-        baru.wajib_ganti_password
-          ? '/ganti-password'
-          : halamanAwal(baru.peran),
-        { replace: true }
-      )
+      navigate(baru.wajib_ganti_password ? '/ganti-password' : halamanAwal(baru.role), { replace: true })
     } catch (galat) {
       if (galat instanceof ApiError) {
         if (galat.status === 422) {
           for (const [kolom, teks] of Object.entries(galat.fieldErrors)) {
-            if (kolom === 'nomor_induk' || kolom === 'password') {
-              setError(kolom, { message: teks })
-            }
+            if (kolom === 'nomor_induk' || kolom === 'password') setError(kolom, { message: teks })
           }
           return
         }
-
-        if (
-          galat.status === 0 ||
-          galat.status === 429 ||
-          galat.status >= 500
-        ) {
-          setPesan(galat.message)
-          return
-        }
+        if (galat.status === 0 || galat.status === 429 || galat.status >= 500) { setPesan(galat.message); return }
       }
-
       setPesan('NIS/NIP atau password tidak sesuai.')
     }
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-8">
-
-      <div className="text-center">
-        <h1 className="text-2xl font-bold">
-          {NAMA_APLIKASI}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Masuk dengan NIS atau NIP
-        </p>
-      </div>
-
-      <form
-        onSubmit={(e) => void handleSubmit(kirim)(e)}
-        noValidate
-        className="space-y-4 rounded-xl border border-line bg-surface p-5"
-      >
-        {pesan && (
-          <Pesan jenis="galat">{pesan}</Pesan>
-        )}
-
-        <TextField
-          label="NIS/NIP"
-          autoComplete="username"
-          inputMode="text"
-          galat={errors.nomor_induk?.message}
-          {...register('nomor_induk')}
-        />
-
-        {/* INPUT PASSWORD */}
-        <div className="relative">
-          <TextField
-            label="Password"
-            type={passwordTerlihat ? 'text' : 'password'}
-            autoComplete="current-password"
-            galat={errors.password?.message}
-            className="pr-12"
-            {...register('password')}
-          />
-
-          {/* TOMBOL LIHAT PASSWORD */}
-          <button
-            type="button"
-            onClick={() =>
-              setPasswordTerlihat((terlihat) => !terlihat)
-            }
-            aria-label={
-              passwordTerlihat
-                ? 'Sembunyikan password'
-                : 'Tampilkan password'
-            }
-            aria-pressed={passwordTerlihat}
-            className="absolute right-2 top-7 z-10 flex size-9 items-center justify-center rounded-lg text-muted transition hover:bg-page hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {passwordTerlihat ? (
-              /* ICON MATA DICORET */
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-5"
-                aria-hidden="true"
-              >
-                <path d="M3 3l18 18" />
-                <path d="M10.6 10.6a2 2 0 002.8 2.8" />
-                <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.2 9.5 7-.4 1.1-1.2 2.2-2.2 3.2" />
-                <path d="M6.2 6.2C3.9 7.6 2.7 9.8 2.5 12c1 2.8 4.5 7 9.5 7 1.2 0 2.3-.2 3.3-.7" />
-              </svg>
-            ) : (
-              /* ICON MATA TERBUKA */
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-5"
-                aria-hidden="true"
-              >
-                <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            )}
-          </button>
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-page px-4 py-10">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-primary/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -right-20 size-96 rounded-full bg-primary/10 blur-3xl" />
+      <div className="absolute right-4 top-4 z-10"><TombolTema /></div>
+      <div className="relative z-10 w-full max-w-md">
+        <div className="mb-7 text-center">
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-fg shadow-lg shadow-primary/20">
+            <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z"/><path d="M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/></svg>
+          </div>
+          <p className="mb-1 text-sm font-bold uppercase tracking-[.2em] text-primary">Perpustakaan sekolah</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-fg">{NAMA_APLIKASI}</h1>
+          <p className="mt-2 text-sm text-muted">Temukan bacaan, reservasi buku, dan kelola riwayatmu.</p>
         </div>
-
-        <Tombol
-          type="submit"
-          memuat={isSubmitting}
-          className="w-full"
-        >
-          Masuk
-        </Tombol>
-
-        <p className="text-center text-xs text-muted">
-          Lupa password? Hubungi Admin perpustakaan.
-        </p>
-      </form>
+        <form onSubmit={(e) => void handleSubmit(kirim)(e)} noValidate className="space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-slate-900/5 sm:p-8">
+          <div>
+            <h2 className="text-xl font-bold text-fg">Selamat datang</h2>
+            <p className="mt-1 text-sm text-muted">Masuk menggunakan NIS untuk Siswa atau NIP untuk Admin.</p>
+          </div>
+          {pesan && <Pesan jenis="galat">{pesan}</Pesan>}
+          <TextField label="NIS / NIP" placeholder="Masukkan nomor induk" autoComplete="username" inputMode="text" galat={errors.nomor_induk?.message} {...register('nomor_induk')} />
+          <TextField label="Password" placeholder="Masukkan password" type="password" autoComplete="current-password" galat={errors.password?.message} {...register('password')} />
+          <Tombol type="submit" memuat={isSubmitting} className="w-full rounded-xl py-1 text-base">Masuk ke akun</Tombol>
+          <p className="text-center text-xs leading-5 text-muted">Lupa password? Hubungi Admin perpustakaan sekolah.</p>
+        </form>
+        <p className="mt-6 text-center text-xs text-muted">© {new Date().getFullYear()} {NAMA_APLIKASI}</p>
+      </div>
     </main>
   )
 }

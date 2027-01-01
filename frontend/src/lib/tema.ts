@@ -13,7 +13,7 @@ export function terapkanTema(tema: Tema): void {
   document.documentElement.classList.toggle('dark', tema === 'gelap')
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', tema === 'gelap' ? '#0b1220' : '#1d4ed8')
+    ?.setAttribute('content', tema === 'gelap' ? '#0b1220' : '#2563eb')
 }
 
 export function simpanTema(tema: Tema): void {

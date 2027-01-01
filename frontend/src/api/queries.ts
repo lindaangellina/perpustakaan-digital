@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '../lib/api'
-import type { BukuDetail, DaftarBuku, Kategori, Reservasi } from '../types'
+import type { BukuDetail, DaftarBuku, DaftarPeminjaman, DaftarRekomendasi, DaftarReservasi, DaftarUlasan, Kategori, Reservasi } from '../types'
 
 export interface ParameterKatalog {
   q: string
@@ -11,18 +11,17 @@ export interface ParameterKatalog {
 export function useKategori() {
   return useQuery({
     queryKey: ['kategori'],
-    queryFn: () => apiFetch<Kategori[]>('/kategori'),
+    queryFn: () => apiFetch<{ data: Kategori[] }>('/kategori'),
     staleTime: 5 * 60_000,
   })
 }
 
-// Semua parameter masuk ke queryKey, jadi ganti pencarian/filter/halaman = data baru otomatis.
 export function useDaftarBuku(parameter: ParameterKatalog) {
   return useQuery({
     queryKey: ['buku', 'daftar', parameter],
     queryFn: () =>
       apiFetch<DaftarBuku>('/buku', {
-        params: { q: parameter.q, kategori: parameter.kategori, halaman: parameter.halaman },
+        params: { q: parameter.q, kategori: parameter.kategori, halaman: parameter.halaman, ukuran: 12 },
       }),
     placeholderData: keepPreviousData,
   })
@@ -36,12 +35,47 @@ export function useDetailBuku(id: number) {
   })
 }
 
+export function useUlasanBuku(id: number) {
+  return useQuery({
+    queryKey: ['buku', id, 'ulasan'],
+    queryFn: () => apiFetch<DaftarUlasan>(`/buku/${id}/ulasan`, { params: { halaman: 1, ukuran: 10 } }),
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export interface ReservasiAdminItem extends Reservasi {
+  siswa: { nama: string; nomor_induk: string; kelas: string | null } | null
+}
+
+export function useReservasiAdmin() {
+  return useQuery({
+    queryKey: ['reservasi', 'admin'],
+    queryFn: () => apiFetch<{ data: ReservasiAdminItem[] }>('/admin/reservasi', { params: { halaman: 1, ukuran: 50 } }),
+    staleTime: 0,
+  })
+}
+
 export function useRiwayat() {
   return useQuery({
     queryKey: ['reservasi', 'saya'],
-    queryFn: () => apiFetch<Reservasi[]>('/reservasi/saya'),
-    // Data transaksi harus selalu segar (tidak disimpan di service worker)
+    queryFn: () => apiFetch<DaftarReservasi>('/reservasi/saya', { params: { halaman: 1, ukuran: 50 } }),
     staleTime: 0,
+  })
+}
+
+export function usePeminjamanSaya() {
+  return useQuery({
+    queryKey: ['peminjaman', 'saya'],
+    queryFn: () => apiFetch<DaftarPeminjaman>('/peminjaman/saya', { params: { halaman: 1, ukuran: 50 } }),
+    staleTime: 0,
+  })
+}
+
+export function useRekomendasi() {
+  return useQuery({
+    queryKey: ['buku', 'rekomendasi'],
+    queryFn: () => apiFetch<DaftarRekomendasi>('/rekomendasi'),
+    staleTime: 5 * 60_000,
   })
 }
 

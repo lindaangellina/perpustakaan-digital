@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
-/* Warna dibuat sebagai "token" supaya mode terang dan gelap tinggal bertukar nilai. */
 @theme static {
-  --color-page: #f3f4f6;
+  --color-page: #f8fafc;
   --color-surface: #ffffff;
-  --color-fg: #111827;
-  --color-muted: #4b5563;
-  --color-line: #d1d5db;
-  --color-primary: #1d4ed8;
+  --color-fg: #1e293b;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-primary: #2563eb;
   --color-primary-fg: #ffffff;
   --color-danger: #b91c1c;
   --color-ok-bg: #dcfce7;
@@ -25,33 +24,44 @@
 .dark {
   color-scheme: dark;
   --color-page: #0b1220;
-  --color-surface: #111827;
-  --color-fg: #f3f4f6;
-  --color-muted: #9ca3af;
-  --color-line: #374151;
+  --color-surface: #111c2e;
+  --color-fg: #f1f5f9;
+  --color-muted: #a8b5c7;
+  --color-line: #334155;
   --color-primary: #60a5fa;
-  --color-primary-fg: #0b1220;
-  --color-danger: #f87171;
-  --color-ok-bg: #14532d;
+  --color-primary-fg: #071426;
+  --color-danger: #fca5a5;
+  --color-ok-bg: #123c2b;
   --color-ok-fg: #bbf7d0;
-  --color-warn-bg: #78350f;
+  --color-warn-bg: #493514;
   --color-warn-fg: #fde68a;
-  --color-info-bg: #1e3a8a;
+  --color-info-bg: #172f52;
   --color-info-fg: #bfdbfe;
-  --color-bad-bg: #7f1d1d;
+  --color-bad-bg: #4c2027;
   --color-bad-fg: #fecaca;
-  --color-netral-bg: #374151;
-  --color-netral-fg: #e5e7eb;
+  --color-netral-bg: #334155;
+  --color-netral-fg: #e2e8f0;
 }
 
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--color-page); }
 body {
   margin: 0;
+  min-width: 320px;
   background: var(--color-page);
   color: var(--color-fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+button, input, select, textarea { font: inherit; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+::selection { background: #bfdbfe; color: #172554; }
 
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
+/* Hindari ikon reveal bawaan browser tampil bersamaan dengan tombol mata custom. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+input[type="password"]::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }
+
+/* BukuMu wireframe layout: sidebar desktop, bottom navigation mobile. */
+@media (max-width: 767px) { main { padding-bottom: 5.5rem !important; } }
