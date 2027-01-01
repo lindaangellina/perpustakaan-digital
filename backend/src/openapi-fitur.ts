@@ -54,6 +54,9 @@ tambah("get", "/admin/ulasan", "Ulasan", "Semua ulasan untuk moderasi");
 tambah("patch", "/admin/ulasan/{id}/sembunyikan", "Ulasan", "Sembunyikan ulasan", {
   body: objek({ alasan: s }, ["alasan"]),
 });
+tambah("patch", "/admin/ulasan/{id}/tampilkan", "Ulasan", "Tampilkan kembali ulasan", {
+  body: objek({ alasan: s }, ["alasan"]),
+});
 
 const buku = { judul: s, isbn: s, sinopsis: s, kategori_id: n, penerbit_id: n, penulis_ids: { type: "array", items: n } };
 tambah("post", "/admin/buku", "Kelola", "Tambah buku", { kode: 201, body: objek(buku, ["judul", "kategori_id"]) });
