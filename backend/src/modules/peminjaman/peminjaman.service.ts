@@ -9,9 +9,7 @@ import { majukanAntrean } from "../reservasi/reservasi.service";
 import { UbahDendaDto } from "./peminjaman.dto";
 
 async function muatLibur(m: EntityManager): Promise<DaftarLibur> {
-  const baris: { tanggal: string }[] = await m.query(
-    `SELECT to_char(tanggal, 'YYYY-MM-DD') AS tanggal FROM hari_libur`,
-  );
+  const baris: { tanggal: string }[] = await m.query(`SELECT to_char(tanggal, 'YYYY-MM-DD') AS tanggal FROM hari_libur`);
   return new Set(baris.map((b) => b.tanggal));
 }
 
@@ -21,7 +19,8 @@ const SELECT_PEMINJAMAN = `
   SELECT p.id, p.status, p.tgl_pinjam, to_char(p.jatuh_tempo, 'YYYY-MM-DD') AS jatuh_tempo, p.tgl_kembali,
          u.id AS siswa_id, u.nomor_induk, u.nama, u.kelas,
          b.id AS buku_id, b.judul, e.kode AS eksemplar_kode,
-         d.id AS denda_id, d.hari_terlambat, d.tarif_per_hari, d.nominal, d.status AS denda_status
+         d.id AS denda_id, d.hari_terlambat, d.tarif_per_hari, d.nominal, d.status AS denda_status,
+         EXISTS (SELECT 1 FROM ulasan x WHERE x.peminjaman_id = p.id) AS sudah_diulas
     FROM peminjaman p
     JOIN users u ON u.id = p.user_id
     JOIN eksemplar e ON e.id = p.eksemplar_id
@@ -40,6 +39,7 @@ function petakanPeminjaman(r: any) {
     siswa: { id: r.siswa_id, nomor_induk: r.nomor_induk, nama: r.nama, kelas: r.kelas },
     buku: { id: r.buku_id, judul: r.judul },
     eksemplar: { kode: r.eksemplar_kode },
+    sudah_diulas: r.sudah_diulas,
     denda: r.denda_id
       ? {
           id: r.denda_id,
@@ -84,20 +84,11 @@ function petakanDenda(r: any) {
   };
 }
 
-async function halamankan<T>(
-  select: string,
-  syarat: [string, unknown][],
-  urut: string,
-  dto: { halaman: number; ukuran: number },
-  petakan: (r: any) => T,
-) {
+async function halamankan<T>(select: string, syarat: [string, unknown][], urut: string, dto: { halaman: number; ukuran: number }, petakan: (r: any) => T) {
   const param = syarat.map(([, nilai]) => nilai);
   const where = syarat.length ? `WHERE ${syarat.map(([kolom], i) => `${kolom} = $${i + 1}`).join(" AND ")}` : "";
   const hitung = await AppDataSource.query(`SELECT count(*)::int AS total FROM (${select} ${where}) x`, param);
-  const baris = await AppDataSource.query(
-    `${select} ${where} ORDER BY ${urut} LIMIT $${param.length + 1} OFFSET $${param.length + 2}`,
-    [...param, dto.ukuran, (dto.halaman - 1) * dto.ukuran],
-  );
+  const baris = await AppDataSource.query(`${select} ${where} ORDER BY ${urut} LIMIT $${param.length + 1} OFFSET $${param.length + 2}`, [...param, dto.ukuran, (dto.halaman - 1) * dto.ukuran]);
   const total: number = hitung[0].total;
   return {
     data: (baris as any[]).map(petakan),
@@ -116,22 +107,9 @@ const saring = (kolom: string, nilai: unknown): [string, unknown][] => (nilai ==
 type Halaman = { halaman: number; ukuran: number };
 
 export const daftarPeminjaman = (dto: Halaman & { status?: string }, userId?: number) =>
-  halamankan(
-    SELECT_PEMINJAMAN,
-    [...saring("p.status", dto.status), ...saring("p.user_id", userId)],
-    "p.tgl_pinjam DESC, p.id DESC",
-    dto,
-    petakanPeminjaman,
-  );
+  halamankan(SELECT_PEMINJAMAN, [...saring("p.status", dto.status), ...saring("p.user_id", userId)], "p.tgl_pinjam DESC, p.id DESC", dto, petakanPeminjaman);
 
-export const daftarDenda = (dto: Halaman & { status?: string }, userId?: number) =>
-  halamankan(
-    SELECT_DENDA,
-    [...saring("d.status", dto.status), ...saring("p.user_id", userId)],
-    "d.dibuat_pada DESC, d.id DESC",
-    dto,
-    petakanDenda,
-  );
+export const daftarDenda = (dto: Halaman & { status?: string }, userId?: number) => halamankan(SELECT_DENDA, [...saring("d.status", dto.status), ...saring("p.user_id", userId)], "d.dibuat_pada DESC, d.id DESC", dto, petakanDenda);
 
 export const daftarReservasiAdmin = (dto: Halaman & { status?: string }) =>
   halamankan(
@@ -165,10 +143,7 @@ export const daftarReservasiAdmin = (dto: Halaman & { status?: string }) =>
 
 export async function pinjamkan(adminId: number, reservasiId: number) {
   return AppDataSource.transaction(async (m) => {
-    const cari = await m.query(
-      `SELECT user_id, eksemplar_id, status, batas_ambil FROM reservasi WHERE id = $1 FOR UPDATE`,
-      [reservasiId],
-    );
+    const cari = await m.query(`SELECT user_id, eksemplar_id, status, batas_ambil FROM reservasi WHERE id = $1 FOR UPDATE`, [reservasiId]);
     const r = cari[0];
     if (!r) throw new AppError(404, "RESERVASI_TIDAK_DITEMUKAN", "Reservasi tidak ditemukan");
     if (!bolehReservasi(r.status, StatusReservasi.DIPINJAM)) {
@@ -206,10 +181,7 @@ export async function kembalikan(adminId: number, peminjamanId: number) {
     }
 
     const sekarang = new Date();
-    await m.query(
-      `UPDATE peminjaman SET status = 'DIKEMBALIKAN', tgl_kembali = $2, admin_kembali_id = $3 WHERE id = $1`,
-      [peminjamanId, sekarang, adminId],
-    );
+    await m.query(`UPDATE peminjaman SET status = 'DIKEMBALIKAN', tgl_kembali = $2, admin_kembali_id = $3 WHERE id = $1`, [peminjamanId, sekarang, adminId]);
 
     const denda = hitungDenda(p.jatuh_tempo, sekarang, await muatLibur(m));
     if (denda.nominal > 0) {
@@ -239,16 +211,10 @@ export async function ubahDenda(adminId: number, dendaId: number, dto: UbahDenda
     }
 
     if (dto.status === StatusDenda.LUNAS) {
-      await m.query(`UPDATE denda SET status = 'LUNAS', lunas_pada = now(), lunas_oleh_id = $2 WHERE id = $1`, [
-        dendaId,
-        adminId,
-      ]);
+      await m.query(`UPDATE denda SET status = 'LUNAS', lunas_pada = now(), lunas_oleh_id = $2 WHERE id = $1`, [dendaId, adminId]);
     } else {
       await m.query(`UPDATE denda SET status = 'DIBEBASKAN' WHERE id = $1`, [dendaId]);
-      await m.query(
-        `INSERT INTO pembebasan_denda (denda_id, admin_id, nominal, alasan) VALUES ($1, $2, $3, $4)`,
-        [dendaId, adminId, d.nominal, dto.alasan],
-      );
+      await m.query(`INSERT INTO pembebasan_denda (denda_id, admin_id, nominal, alasan) VALUES ($1, $2, $3, $4)`, [dendaId, adminId, d.nominal, dto.alasan]);
     }
     const hasil = await m.query(`${SELECT_DENDA} WHERE d.id = $1`, [dendaId]);
     return petakanDenda(hasil[0]);

@@ -3658,6 +3658,9 @@
               }
             }
           },
+          "sudah_diulas": {
+            "type": "boolean"
+          },
           "denda": {
             "type": "object",
             "properties": {
@@ -3778,6 +3781,10 @@
           "batas_ambil": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "posisi_antrean": {
+            "type": "integer",
             "nullable": true
           },
           "siswa": {
