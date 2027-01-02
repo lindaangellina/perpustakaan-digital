@@ -27,9 +27,7 @@ const daftar = (tag: string, summary: string, skema: string, tambahan: object[] 
 });
 
 export const pathPeminjaman = {
-  "/admin/reservasi": daftar("Admin", "Daftar reservasi", "DaftarReservasiAdmin", [
-    status(["MENUNGGU", "SIAP_DIAMBIL", "DIPINJAM", "DIBATALKAN", "KEDALUWARSA"]),
-  ]),
+  "/admin/reservasi": daftar("Admin", "Daftar reservasi", "DaftarReservasiAdmin", [status(["MENUNGGU", "SIAP_DIAMBIL", "DIPINJAM", "DIBATALKAN", "KEDALUWARSA"])]),
   "/admin/reservasi/{id}/pinjamkan": {
     patch: {
       tags: ["Admin"],
@@ -44,9 +42,7 @@ export const pathPeminjaman = {
       },
     },
   },
-  "/admin/peminjaman": daftar("Admin", "Daftar peminjaman", "DaftarPeminjaman", [
-    status(["DIPINJAM", "DIKEMBALIKAN"]),
-  ]),
+  "/admin/peminjaman": daftar("Admin", "Daftar peminjaman", "DaftarPeminjaman", [status(["DIPINJAM", "DIKEMBALIKAN"])]),
   "/admin/peminjaman/{id}/kembali": {
     patch: {
       tags: ["Admin"],
@@ -110,6 +106,7 @@ export const skemaPeminjaman = {
     siswa,
     buku: objek({ id: angka, judul: teks }),
     eksemplar: objek({ kode: teks }),
+    sudah_diulas: { type: "boolean" },
     denda: {
       ...objek({ id: angka, hari_terlambat: angka, tarif_per_hari: angka, nominal: angka, status: statusDenda }),
       nullable: true,
@@ -133,6 +130,7 @@ export const skemaPeminjaman = {
     status: teks,
     dibuat_pada: waktu,
     batas_ambil: waktuKosong,
+    posisi_antrean: { ...angka, nullable: true },
     siswa,
     buku: objek({ id: angka, judul: teks }),
     eksemplar: { ...objek({ kode: teks }), nullable: true },
